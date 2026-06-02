@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX FITNESS</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y:#E8FF00;
+  --yd:#B8CC00;
+  --dark:#0C0C0C;
+  --dark2:#141414;
+  --dark3:#1C1C1C;
+  --border:rgba(255,255,255,0.08);
+  --text:#F0F0F0;
+  --muted:#888;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--y);}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;width:100%;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 5%;transition:.4s;}
+nav.solid{background:rgba(12,12,12,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Anton',sans-serif;font-size:1.5rem;letter-spacing:4px;color:var(--text);text-decoration:none;}
+.logo span{color:var(--y);}
+.nav-links{display:flex;align-items:center;gap:2.5rem;list-style:none;}
+.nav-links a{font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:.2s;}
+.nav-links a:hover{color:var(--text);}
+.ncta{background:var(--y)!important;color:var(--dark)!important;padding:.5rem 1.5rem;font-weight:700!important;transition:background .2s,transform .2s!important;}
+.ncta:hover{background:#fff!important;transform:translateY(-1px)!important;}
+.hbg{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:501;}
+.hbg span{display:block;width:24px;height:2px;background:var(--text);transition:.3s;}
+
+/* ─── HERO SLIDER ─── */
+#hero{position:relative;height:100vh;overflow:hidden;}
+
+/* slides */
+.slides{position:absolute;inset:0;}
+.slide{
+  position:absolute;inset:0;
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  transition:opacity 1.2s ease, transform 6s ease;
+  transform:scale(1.06);
+}
+.slide.active{opacity:1;transform:scale(1);}
+
+/* slide images — real fitness photos from unsplash */
+.slide-1{background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1600&q=85');}
+.slide-2{background-image:url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600&q=85');}
+.slide-3{background-image:url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=1600&q=85');}
+
+/* overlay on slides */
+.slide-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(12,12,12,.88) 0%,rgba(12,12,12,.55) 55%,rgba(12,12,12,.15) 100%);
+}
+.slide-overlay::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(12,12,12,.7) 0%,transparent 50%);
+}
+
+/* slide counter */
+.slide-counter{
+  position:absolute;bottom:2.5rem;right:5%;
+  font-family:'Anton',sans-serif;font-size:5rem;
+  color:rgba(255,255,255,.06);
+  line-height:1;letter-spacing:-2px;
+  pointer-events:none;
+  transition:opacity .5s;
+  z-index:5;
+}
+.slide-counter span{color:rgba(232,255,0,.12);}
+
+/* progress bar */
+.slide-progress{
+  position:absolute;bottom:0;left:0;height:3px;
+  background:var(--y);width:0%;z-index:10;
+  transition:width 0.1s linear;
+}
+
+/* dots */
+.slide-dots{position:absolute;bottom:2.5rem;left:5%;display:flex;gap:.7rem;z-index:10;}
+.dot{width:28px;height:3px;background:rgba(255,255,255,.25);cursor:pointer;transition:.3s;}
+.dot.active{background:var(--y);width:50px;}
+
+/* hero content */
+.hero-content{
+  position:absolute;inset:0;z-index:6;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 5%;
+  max-width:900px;
+}
+.hero-tag{
+  font-size:.68rem;letter-spacing:5px;text-transform:uppercase;color:var(--y);
+  margin-bottom:1.5rem;display:flex;align-items:center;gap:12px;
+  opacity:0;animation:up .7s .2s forwards;
+}
+.hero-tag::before{content:'';width:30px;height:1.5px;background:var(--y);}
+h1.hero-h{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(4.5rem,10vw,9.5rem);
+  line-height:.9;letter-spacing:-1px;
+  margin-bottom:2rem;
+  opacity:0;animation:up .8s .35s forwards;
+}
+h1.hero-h .outline{
+  -webkit-text-stroke:2px rgba(255,255,255,.35);
+  color:transparent;display:block;
+}
+h1.hero-h .solid{color:var(--text);display:block;}
+h1.hero-h .yellow{color:var(--y);display:block;}
+.hero-desc{
+  font-size:1rem;font-weight:300;color:rgba(240,240,240,.65);
+  max-width:420px;line-height:1.75;margin-bottom:2.5rem;
+  opacity:0;animation:up .7s .5s forwards;
+}
+.hero-btns{display:flex;gap:1.2rem;flex-wrap:wrap;opacity:0;animation:up .7s .65s forwards;}
+.btn-y{background:var(--y);color:var(--dark);border:none;padding:1rem 2.5rem;font-family:'Barlow',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;transition:.25s;}
+.btn-y:hover{background:#fff;transform:translateY(-2px);box-shadow:0 10px 30px rgba(232,255,0,.3);}
+.btn-wh{background:transparent;color:var(--text);border:1.5px solid rgba(255,255,255,.3);padding:.95rem 2.2rem;font-family:'Barlow',sans-serif;font-size:.78rem;font-weight:500;letter-spacing:3px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;transition:.25s;}
+.btn-wh:hover{border-color:var(--y);color:var(--y);}
+
+/* slide label (changes per slide) */
+.slide-label{
+  position:absolute;right:5%;top:50%;transform:translateY(-50%);
+  z-index:6;text-align:right;pointer-events:none;
+}
+.sl-num{font-family:'Anton',sans-serif;font-size:.7rem;letter-spacing:3px;color:var(--y);margin-bottom:.5rem;}
+.sl-title{font-family:'Anton',sans-serif;font-size:clamp(1rem,2.5vw,1.6rem);color:rgba(255,255,255,.15);letter-spacing:2px;text-transform:uppercase;writing-mode:vertical-rl;text-orientation:mixed;opacity:0;transition:.5s;}
+.sl-title.show{opacity:1;}
+
+/* hero scroll indicator */
+.scroll-ind{position:absolute;bottom:2.4rem;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+.scroll-ind span{font-size:.6rem;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--y),transparent);animation:scrollPulse 2s infinite;}
+
+/* ─── SECTION BASE ─── */
+section{padding:8rem 5%;}
+.w{max-width:1200px;margin:0 auto;}
+.lbl{font-size:.65rem;letter-spacing:5px;text-transform:uppercase;color:var(--y);margin-bottom:.6rem;display:flex;align-items:center;gap:10px;}
+.lbl::before{content:'';width:20px;height:1.5px;background:var(--y);}
+h2{font-family:'Anton',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:1px;line-height:1;margin-bottom:.8rem;}
+.sub{font-size:.9rem;font-weight:300;color:var(--muted);line-height:1.8;max-width:430px;margin-bottom:3.5rem;}
+.r{opacity:0;transform:translateY(28px);transition:opacity .65s,transform .65s;}
+.r.v{opacity:1;transform:none;}
+.r.d1{transition-delay:.1s;}.r.d2{transition-delay:.2s;}.r.d3{transition-delay:.3s;}.r.d4{transition-delay:.4s;}
+
+/* ─── STATS STRIP ─── */
+#stats{background:var(--y);padding:3rem 5%;}
+.stats-row{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;}
+.stat-block{text-align:center;}
+.stat-n{font-family:'Anton',sans-serif;font-size:3.5rem;color:var(--dark);line-height:1;}
+.stat-l{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:rgba(12,12,12,.6);margin-top:.3rem;}
+
+/* ─── SERVICES ─── */
+#services{background:var(--dark2);}
+.svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);}
+.svc{background:var(--dark2);padding:3rem 2.5rem;position:relative;overflow:hidden;cursor:default;transition:background .3s;}
+.svc::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--y);transition:height .4s ease;}
+.svc:hover{background:var(--dark3);}
+.svc:hover::before{height:100%;}
+.svc-num{font-family:'Anton',sans-serif;font-size:5rem;color:rgba(255,255,255,.04);position:absolute;top:1rem;right:1.5rem;line-height:1;}
+.svc-icon{font-size:2rem;margin-bottom:1.2rem;display:block;}
+.svc-name{font-family:'Anton',sans-serif;font-size:1.4rem;letter-spacing:1px;margin-bottom:.8rem;}
+.svc-desc{font-size:.85rem;font-weight:300;color:var(--muted);line-height:1.75;}
+.svc-link{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--y);margin-top:1.2rem;text-decoration:none;transition:.2s;}
+.svc-link:hover{gap:.8rem;}
+
+/* ─── PLANS ─── */
+#plans{background:var(--dark);}
+.plans-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);}
+.plan{padding:2.8rem 2.2rem;border-right:1px solid var(--border);position:relative;transition:background .3s;transform-style:preserve-3d;}
+.plan:last-child{border-right:none;}
+.plan:hover{background:var(--dark2);}
+.plan.hot{background:var(--y);}
+.plan.hot:hover{background:#f0ff20;}
+.p-badge{display:inline-block;background:var(--dark);color:var(--y);font-size:.58rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:.25rem .7rem;margin-bottom:1rem;}
+.p-tier{font-size:.65rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;}
+.plan.hot .p-tier{color:rgba(12,12,12,.5);}
+.p-price{font-family:'Anton',sans-serif;font-size:4rem;line-height:1;color:var(--text);}
+.plan.hot .p-price{color:var(--dark);}
+.p-price sup{font-size:1.5rem;vertical-align:super;}
+.p-mo{font-size:.75rem;color:var(--muted);margin-bottom:2rem;}
+.plan.hot .p-mo{color:rgba(12,12,12,.5);}
+.p-line{height:1px;background:var(--border);margin-bottom:2rem;}
+.plan.hot .p-line{background:rgba(12,12,12,.15);}
+.p-feats{list-style:none;margin-bottom:2.5rem;}
+.p-feats li{font-size:.83rem;font-weight:300;color:rgba(240,240,240,.6);padding:.5rem 0;display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--border);}
+.plan.hot .p-feats li{color:rgba(12,12,12,.7);border-color:rgba(12,12,12,.12);}
+.p-feats li:last-child{border:none;}
+.p-feats li::before{content:'→';font-size:.65rem;color:var(--y);}
+.plan.hot .p-feats li::before{color:var(--dark);}
+.p-feats li.off{opacity:.3;text-decoration:line-through;}
+.p-feats li.off::before{content:'×';}
+.pbtn{display:block;text-align:center;padding:.85rem;font-family:'Barlow',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;text-decoration:none;border:1.5px solid var(--border);color:var(--text);transition:.25s;}
+.pbtn:hover{border-color:var(--y);color:var(--y);}
+.plan.hot .pbtn{background:var(--dark);border-color:var(--dark);color:var(--y);}
+.plan.hot .pbtn:hover{background:rgba(12,12,12,.8);}
+
+/* ─── TRAINERS ─── */
+#trainers{background:var(--dark2);}
+.trainers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
+.trainer{position:relative;overflow:hidden;cursor:default;transform-style:preserve-3d;transition:transform .5s,box-shadow .5s;}
+.trainer:hover{transform:translateY(-8px) rotateY(4deg);box-shadow:-10px 20px 50px rgba(0,0,0,.6);}
+.trainer-img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;filter:grayscale(.5) brightness(.8);transition:.5s;}
+.trainer:hover .trainer-img{filter:grayscale(0) brightness(.9);}
+.t-over{position:absolute;inset:0;background:linear-gradient(to top,rgba(12,12,12,.95) 0%,rgba(12,12,12,.2) 55%,transparent 100%);}
+.t-info{position:absolute;bottom:0;left:0;right:0;padding:1.5rem;}
+.t-name{font-family:'Anton',sans-serif;font-size:1.1rem;letter-spacing:1px;color:var(--text);margin-bottom:.2rem;}
+.t-role{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--y);}
+.t-bio{font-size:.78rem;font-weight:300;color:rgba(255,255,255,.6);margin-top:.6rem;line-height:1.6;max-height:0;overflow:hidden;opacity:0;transition:.4s;}
+.trainer:hover .t-bio{max-height:80px;opacity:1;}
+.t-num{position:absolute;top:1rem;right:1rem;font-family:'Anton',sans-serif;font-size:1.2rem;color:var(--y);background:rgba(12,12,12,.7);padding:.2rem .5rem;font-size:.8rem;}
+
+/* ─── BMI ─── */
+#bmi{background:var(--dark3);}
+.bmi-wrap{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+.bmi-left h2{margin-bottom:2rem;}
+.bmi-form{background:var(--dark2);border:1px solid var(--border);padding:2.5rem;}
+.fg{margin-bottom:1.1rem;}
+.fg label{display:block;font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.fg input,.fg select{width:100%;background:var(--dark);border:1px solid var(--border);color:var(--text);padding:.8rem 1rem;font-family:'Barlow',sans-serif;font-size:.9rem;outline:none;transition:.25s;appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--y);}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.bmi-res{display:none;margin-top:1.5rem;padding:1.5rem;background:var(--dark);border-left:3px solid var(--y);}
+.bmi-res.on{display:block;animation:up .4s forwards;}
+.bmi-val{font-family:'Anton',sans-serif;font-size:5rem;color:var(--y);line-height:1;}
+.bmi-cat{font-family:'Anton',sans-serif;font-size:.9rem;letter-spacing:4px;margin-top:.3rem;}
+.bmi-bar{height:4px;background:linear-gradient(to right,#4facfe,#52e08a,#f7c948,#f97316,#ef4444);margin-top:1rem;position:relative;}
+.bmi-pip{position:absolute;top:50%;width:12px;height:12px;background:var(--y);border-radius:50%;transform:translate(-50%,-50%);transition:left .6s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 0 3px rgba(232,255,0,.2);}
+.bmi-scale{display:flex;justify-content:space-between;font-size:.6rem;letter-spacing:1px;color:var(--muted);margin-top:.4rem;}
+.bmi-msg{font-size:.82rem;font-weight:300;color:var(--muted);line-height:1.7;margin-top:.8rem;}
+.bmi-guide-col{}
+.bmi-row{display:flex;gap:1.2rem;padding:1.2rem 0;border-bottom:1px solid var(--border);}
+.bmi-row:last-child{border:none;}
+.bdot{width:8px;height:8px;border-radius:50%;margin-top:.3rem;flex-shrink:0;}
+.bnum{font-family:'Anton',sans-serif;font-size:1rem;margin-bottom:.15rem;}
+.bcat{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:.3rem;}
+.bdesc{font-size:.78rem;font-weight:300;color:var(--muted);line-height:1.6;}
+
+/* ─── TESTIMONIALS ─── */
+#testimonials{background:var(--dark);}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.tc{background:var(--dark);padding:2.2rem;position:relative;overflow:hidden;cursor:default;transition:background .3s;transform-style:preserve-3d;}
+.tc:hover{background:var(--dark2);}
+.tc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.tc:hover::before{transform:scaleX(1);}
+.tc-q{font-family:'Anton',sans-serif;font-size:4rem;color:rgba(232,255,0,.1);line-height:.8;margin-bottom:.8rem;}
+.tc-text{font-size:.85rem;font-weight:300;color:rgba(240,240,240,.6);line-height:1.8;margin-bottom:1.2rem;font-style:italic;}
+.tc-stars{color:var(--y);letter-spacing:3px;font-size:.7rem;margin-bottom:1rem;}
+.tc-person{display:flex;align-items:center;gap:.8rem;}
+.tc-av{width:38px;height:38px;border-radius:0;border:1.5px solid var(--y);background:var(--dark2);display:flex;align-items:center;justify-content:center;font-family:'Anton',sans-serif;font-size:.8rem;color:var(--y);}
+.tc-name{font-family:'Anton',sans-serif;font-size:.9rem;letter-spacing:1px;}
+.tc-plan{font-size:.65rem;letter-spacing:1px;color:var(--muted);}
+
+/* ─── CONTACT ─── */
+#contact{background:var(--y);}
+.contact-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:5rem;align-items:start;}
+#contact .lbl{color:var(--dark);}
+#contact .lbl::before{background:var(--dark);}
+#contact h2{color:var(--dark);}
+#contact .sub{color:rgba(12,12,12,.6);}
+.ci{display:flex;gap:1.2rem;align-items:flex-start;padding:1.2rem 0;border-bottom:1px solid rgba(12,12,12,.15);}
+.ci:last-child{border:none;}
+.ci-ico{width:42px;height:42px;background:rgba(12,12,12,.08);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.ci-lbl{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:rgba(12,12,12,.5);margin-bottom:.3rem;}
+.ci-val{font-size:.85rem;font-weight:400;color:var(--dark);line-height:1.6;}
+.map-ph{margin-top:1.5rem;width:100%;height:180px;background:rgba(12,12,12,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:rgba(12,12,12,.4);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(12,12,12,.12);position:relative;overflow:hidden;}
+.map-ph::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(12,12,12,.04) 0,rgba(12,12,12,.04) 1px,transparent 1px,transparent 32px),repeating-linear-gradient(90deg,rgba(12,12,12,.04) 0,rgba(12,12,12,.04) 1px,transparent 1px,transparent 32px);}
+.map-ph .pin{font-size:1.6rem;z-index:1;animation:bn 2.5s ease-in-out infinite;}
+.map-ph span{z-index:1;}
+.cf{background:var(--dark);padding:2.5rem;}
+.cf .fg label{color:var(--muted);}
+.cf .fg input,.cf .fg select,.cf .fg textarea{background:var(--dark2);border-color:var(--border);color:var(--text);}
+.cf .fg input:focus,.cf .fg select:focus,.cf .fg textarea:focus{border-color:var(--y);}
+.cf .fg textarea{resize:none;font-family:'Barlow',sans-serif;font-size:.9rem;}
+.cf-done{display:none;text-align:center;padding:3rem 1rem;}
+.cf-done .ck{font-size:3rem;margin-bottom:1rem;}
+.cf-done h3{font-family:'Anton',sans-serif;font-size:1.2rem;letter-spacing:3px;color:var(--y);}
+.cf-done p{font-size:.8rem;font-weight:300;color:var(--muted);margin-top:.5rem;}
+
+/* ─── FOOTER ─── */
+footer{background:#080808;border-top:1px solid var(--border);padding:2rem 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.flo{font-family:'Anton',sans-serif;font-size:1.1rem;letter-spacing:3px;color:rgba(255,255,255,.3);text-decoration:none;}
+.flo span{color:var(--y);}
+.fl-links{display:flex;gap:1.8rem;list-style:none;}
+.fl-links a{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.25);text-decoration:none;transition:.2s;}
+.fl-links a:hover{color:var(--y);}
+.fcr{font-size:.6rem;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.2);}
+
+/* ─── WA ─── */
+.wa{position:fixed;bottom:2rem;right:2rem;z-index:300;width:52px;height:52px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:.3s;animation:pop .5s 2s backwards;}
+.wa:hover{transform:scale(1.1);}
+.wa::before{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(37,211,102,.4);animation:wap 2.5s infinite;}
+.wa svg{width:26px;height:26px;fill:#fff;position:relative;z-index:1;}
+
+/* ─── KEYFRAMES ─── */
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes bn{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes wap{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.8);opacity:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes scrollPulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){.trainers-grid{grid-template-columns:repeat(2,1fr)}.tgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.bmi-wrap{grid-template-columns:1fr;gap:2.5rem}.contact-layout{grid-template-columns:1fr;gap:2.5rem}.plans-row{grid-template-columns:1fr}.svc-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.nav-links{display:none;position:fixed;inset:0;background:rgba(12,12,12,.97);flex-direction:column;align-items:center;justify-content:center;gap:2rem;z-index:500}.nav-links.open{display:flex}.hbg{display:flex}.slide-label{display:none}section{padding:6rem 5%}}
+@media(max-width:560px){.trainers-grid{grid-template-columns:repeat(2,1fr)}.tgrid{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(2,1fr)}footer{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">APEX<span>FIT</span></a>
+  <ul class="nav-links" id="nl">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#plans">Plans</a></li>
+    <li><a href="#trainers">Trainers</a></li>
+    <li><a href="#bmi">BMI</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact" class="ncta">Join Now</a></li>
+  </ul>
+  <div class="hbg" id="hbg" onclick="toggleNav()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- Slides -->
+  <div class="slides">
+    <div class="slide slide-1 active"></div>
+    <div class="slide slide-2"></div>
+    <div class="slide slide-3"></div>
+  </div>
+  <div class="slide-overlay"></div>
+
+  <!-- Progress bar -->
+  <div class="slide-progress" id="progress"></div>
+
+  <!-- Dots -->
+  <div class="slide-dots" id="dots">
+    <div class="dot active" onclick="goTo(0)"></div>
+    <div class="dot" onclick="goTo(1)"></div>
+    <div class="dot" onclick="goTo(2)"></div>
+  </div>
+
+  <!-- Big counter BG -->
+  <div class="slide-counter" id="counter">0<span>1</span></div>
+
+  <!-- Right side label -->
+  <div class="slide-label">
+    <div class="sl-num" id="slNum">01 / 03</div>
+    <div class="sl-title show" id="slTitle">STRENGTH</div>
+  </div>
+
+  <!-- Main content -->
+  <div class="hero-content">
+    <div class="hero-tag">Elite Performance Center — Est. 2012</div>
+    <h1 class="hero-h">
+      <span class="outline">FORGE</span>
+      <span class="solid">YOUR</span>
+      <span class="yellow">LIMITS.</span>
+    </h1>
+    <p class="hero-desc">Premium training, elite coaching, and a community that pushes you past every boundary you thought you had.</p>
+    <div class="hero-btns">
+      <a href="#plans" class="btn-y">Join Now →</a>
+      <a href="#contact" class="btn-wh">Free Trial</a>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="scroll-ind">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-row">
+    <div class="stat-block r"><div class="stat-n">3,200+</div><div class="stat-l">Active Members</div></div>
+    <div class="stat-block r d1"><div class="stat-n">18</div><div class="stat-l">Expert Trainers</div></div>
+    <div class="stat-block r d2"><div class="stat-n">12yr</div><div class="stat-l">Of Excellence</div></div>
+    <div class="stat-block r d3"><div class="stat-n">98%</div><div class="stat-l">Member Satisfaction</div></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="w">
+    <div class="lbl r">What We Offer</div>
+    <h2 class="r d1">OUR SERVICES</h2>
+    <p class="sub r d2">Four pillars of transformation — built around your goal, your pace, your life.</p>
+    <div class="svc-grid r d3">
+      <div class="svc"><div class="svc-num">01</div><span class="svc-icon">🏋️</span><div class="svc-name">WEIGHT TRAINING</div><p class="svc-desc">Free weights, powerlifting platforms, and machine circuits. Structured progressive overload programs that build real, lasting strength.</p><a href="#contact" class="svc-link">Explore →</a></div>
+      <div class="svc"><div class="svc-num">02</div><span class="svc-icon">🏃</span><div class="svc-name">CARDIO & HIIT</div><p class="svc-desc">Treadmills, rowers, assault bikes, and HIIT stations. Torch fat, build endurance, and hit cardio targets you never thought possible.</p><a href="#contact" class="svc-link">Explore →</a></div>
+      <div class="svc"><div class="svc-num">03</div><span class="svc-icon">👤</span><div class="svc-name">PERSONAL TRAINING</div><p class="svc-desc">1-on-1 sessions with certified elite coaches. Custom programming, real-time feedback, and the accountability that actually moves the needle.</p><a href="#contact" class="svc-link">Explore →</a></div>
+      <div class="svc"><div class="svc-num">04</div><span class="svc-icon">🥗</span><div class="svc-name">NUTRITION COACHING</div><p class="svc-desc">Evidence-based nutrition plans, macro tracking, meal prep strategies, and supplement guidance — dialled in for your specific physique goal.</p><a href="#contact" class="svc-link">Explore →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="plans">
+  <div class="w">
+    <div class="lbl r">Pricing</div>
+    <h2 class="r d1">CHOOSE YOUR PLAN</h2>
+    <p class="sub r d2">No hidden fees. No lock-ins. Just the plan that fits your ambition.</p>
+    <div class="plans-row r d3">
+      <div class="plan">
+        <div class="p-tier">Basic</div>
+        <div class="p-price"><sup>$</sup>29</div>
+        <div class="p-mo">/ month</div>
+        <div class="p-line"></div>
+        <ul class="p-feats">
+          <li>Full Gym Access (6AM–10PM)</li>
+          <li>Locker Room & Showers</li>
+          <li>Group Classes (2/week)</li>
+          <li>Fitness Assessment</li>
+          <li class="off">Personal Training</li>
+          <li class="off">Nutrition Coaching</li>
+        </ul>
+        <a href="#contact" class="pbtn">Get Started</a>
+      </div>
+      <div class="plan hot">
+        <div class="p-badge">Most Popular</div>
+        <div class="p-tier">Pro</div>
+        <div class="p-price"><sup>$</sup>69</div>
+        <div class="p-mo">/ month</div>
+        <div class="p-line"></div>
+        <ul class="p-feats">
+          <li>24/7 Gym Access</li>
+          <li>Locker Room & Towels</li>
+          <li>Unlimited Group Classes</li>
+          <li>Monthly Assessment</li>
+          <li>4 PT Sessions</li>
+          <li class="off">Full Nutrition Coaching</li>
+        </ul>
+        <a href="#contact" class="pbtn">Get Started</a>
+      </div>
+      <div class="plan">
+        <div class="p-tier">Elite</div>
+        <div class="p-price"><sup>$</sup>129</div>
+        <div class="p-mo">/ month</div>
+        <div class="p-line"></div>
+        <ul class="p-feats">
+          <li>24/7 VIP Access</li>
+          <li>Luxury Locker Suite</li>
+          <li>Unlimited Group Classes</li>
+          <li>Weekly Assessments</li>
+          <li>Unlimited Personal Training</li>
+          <li>Full Nutrition Coaching</li>
+        </ul>
+        <a href="#contact" class="pbtn">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINERS -->
+<section id="trainers">
+  <div class="w">
+    <div class="lbl r">The Team</div>
+    <h2 class="r d1">EXPERT TRAINERS</h2>
+    <p class="sub r d2">World-class coaches with track records that speak for themselves.</p>
+    <div class="trainers-grid r d3">
+      <div class="trainer"><span class="t-num">01</span><img class="trainer-img" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80" alt="Marcus"><div class="t-over"></div><div class="t-info"><div class="t-name">MARCUS COLE</div><div class="t-role">Head Strength Coach</div><div class="t-bio">Former national powerlifting champion. 10+ years building elite athletes and everyday warriors.</div></div></div>
+      <div class="trainer"><span class="t-num">02</span><img class="trainer-img" src="https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=400&q=80" alt="Sofia"><div class="t-over"></div><div class="t-info"><div class="t-name">SOFIA REYES</div><div class="t-role">Cardio & HIIT Specialist</div><div class="t-bio">CrossFit L3 certified. Builds endurance programs that torch fat and forge mental toughness.</div></div></div>
+      <div class="trainer"><span class="t-num">03</span><img class="trainer-img" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80" alt="James"><div class="t-over"></div><div class="t-info"><div class="t-name">JAMES KWON</div><div class="t-role">Nutrition & Body Comp</div><div class="t-bio">Sports nutritionist who has helped 500+ clients completely redefine their body composition.</div></div></div>
+      <div class="trainer"><span class="t-num">04</span><img class="trainer-img" src="https://images.unsplash.com/photo-1609899537878-48e4d4e84c25?w=400&q=80" alt="Anika"><div class="t-over"></div><div class="t-info"><div class="t-name">ANIKA PATEL</div><div class="t-role">Mobility & Recovery</div><div class="t-bio">Yoga master & physical therapist. Keeps athletes performing at peak through injury prevention.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BMI -->
+<section id="bmi">
+  <div class="w">
+    <div class="bmi-wrap">
+      <div class="bmi-left">
+        <div class="lbl r">Health Tool</div>
+        <h2 class="r d1">BMI<br>CALCULATOR</h2>
+        <p class="sub r d2">Know where you stand. Calculate your Body Mass Index and understand what it means for your journey.</p>
+        <div class="bmi-guide-col r d3">
+          <div class="bmi-row"><div class="bdot" style="background:#4facfe"></div><div><div class="bnum">&lt; 18.5</div><div class="bcat" style="color:#4facfe">Underweight</div><p class="bdesc">Build healthy mass through structured training and calorie-dense nutrition.</p></div></div>
+          <div class="bmi-row"><div class="bdot" style="background:#52e08a"></div><div><div class="bnum">18.5 – 24.9</div><div class="bcat" style="color:#52e08a">Normal Weight</div><p class="bdesc">Healthy range. Focus on performance, strength, and staying here long-term.</p></div></div>
+          <div class="bmi-row"><div class="bdot" style="background:#f7c948"></div><div><div class="bnum">25 – 29.9</div><div class="bcat" style="color:#f7c948">Overweight</div><p class="bdesc">Cardio + resistance training + nutrition adjustments can restore balance.</p></div></div>
+          <div class="bmi-row"><div class="bdot" style="background:#ef4444"></div><div><div class="bnum">≥ 30</div><div class="bcat" style="color:#ef4444">Obese</div><p class="bdesc">Our trainers design safe, effective programs from any starting point.</p></div></div>
+        </div>
+      </div>
+      <div class="r d2">
+        <div class="bmi-form">
+          <div class="fg2">
+            <div class="fg"><label>Height (cm)</label><input type="number" id="bH" placeholder="175" min="100" max="250"></div>
+            <div class="fg"><label>Weight (kg)</label><input type="number" id="bW" placeholder="75"></div>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>Age</label><input type="number" id="bA" placeholder="28"></div>
+            <div class="fg"><label>Gender</label><select id="bG"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+          </div>
+          <button class="btn-y" style="width:100%;justify-content:center;margin-top:.5rem" onclick="calcBMI()">Calculate →</button>
+          <div class="bmi-res" id="br">
+            <div class="bmi-val" id="bv">—</div>
+            <div class="bmi-cat" id="bc">—</div>
+            <div class="bmi-bar"><div class="bmi-pip" id="bp" style="left:0%"></div></div>
+            <div class="bmi-scale"><span>16</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+            <p class="bmi-msg" id="bm"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="w">
+    <div class="lbl r">Real Results</div>
+    <h2 class="r d1">WHAT MEMBERS SAY</h2>
+    <p class="sub r d2">The numbers are great. The stories are what matter.</p>
+    <div class="tgrid r d3">
+      <div class="tc"><div class="tc-q">"</div><p class="tc-text">Lost 28kg in 7 months. I've tried every gym in the city — ApexFit is a completely different league. The coaches genuinely care.</p><div class="tc-stars">★★★★★</div><div class="tc-person"><div class="tc-av">RK</div><div><div class="tc-name">RAJ KUMAR</div><div class="tc-plan">Pro Plan · Since 2022</div></div></div></div>
+      <div class="tc"><div class="tc-q">"</div><p class="tc-text">The nutrition coaching changed everything. Down two dress sizes in 4 months — and I finally understand how to eat right.</p><div class="tc-stars">★★★★★</div><div class="tc-person"><div class="tc-av">SN</div><div><div class="tc-name">SARA NAKAMURA</div><div class="tc-plan">Elite Plan · Since 2023</div></div></div></div>
+      <div class="tc"><div class="tc-q">"</div><p class="tc-text">Marcus took my deadlift from 120kg to 220kg in under a year. The programming here is on a completely different level.</p><div class="tc-stars">★★★★★</div><div class="tc-person"><div class="tc-av">DM</div><div><div class="tc-name">DANIEL MOURA</div><div class="tc-plan">Elite Plan · Since 2021</div></div></div></div>
+      <div class="tc"><div class="tc-q">"</div><p class="tc-text">As a complete beginner I was intimidated. Within two weeks I felt at home. Competitive but incredibly welcoming community.</p><div class="tc-stars">★★★★★</div><div class="tc-person"><div class="tc-av">AL</div><div><div class="tc-name">AMY LIU</div><div class="tc-plan">Basic Plan · Since 2024</div></div></div></div>
+      <div class="tc"><div class="tc-q">"</div><p class="tc-text">My free trial turned into 3 years. Sofia's HIIT classes are pure torture — I mean that as the highest compliment possible.</p><div class="tc-stars">★★★★★</div><div class="tc-person"><div class="tc-av">KO</div><div><div class="tc-name">KEVIN OSEI</div><div class="tc-plan">Pro Plan · Since 2021</div></div></div></div>
+      <div class="tc"><div class="tc-q">"</div><p class="tc-text">Post knee-surgery, Anika rebuilt my confidence and range of motion completely. Genuinely life-changing experience at ApexFit.</p><div class="tc-stars">★★★★★</div><div class="tc-person"><div class="tc-av">MB</div><div><div class="tc-name">MARIA BELLINI</div><div class="tc-plan">Elite Plan · Since 2023</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="w">
+    <div class="lbl r">Get In Touch</div>
+    <h2 class="r d1">START YOUR<br>JOURNEY</h2>
+    <p class="sub r d2">Questions, bookings, or just come see the facility. We're here.</p>
+    <div class="contact-layout r d3">
+      <div>
+        <div class="ci"><div class="ci-ico">📍</div><div><div class="ci-lbl">Location</div><div class="ci-val">47 Performance Drive, Fitness District<br>New York, NY 10001</div></div></div>
+        <div class="ci"><div class="ci-ico">📞</div><div><div class="ci-lbl">Phone</div><div class="ci-val">+1 (212) 555-APEX<br>Mon–Sun, 5AM–11PM</div></div></div>
+        <div class="ci"><div class="ci-ico">✉️</div><div><div class="ci-lbl">Email</div><div class="ci-val">hello@apexfit.com<br>Replies within 2 hours</div></div></div>
+        <div class="map-ph"><span class="pin">📍</span><span>Google Maps Embed Here</span></div>
+      </div>
+      <div class="cf">
+        <div id="cfw">
+          <div class="fg2">
+            <div class="fg"><label>First Name</label><input type="text" id="cn" placeholder="John"></div>
+            <div class="fg"><label>Last Name</label><input type="text" id="cl" placeholder="Doe"></div>
+          </div>
+          <div class="fg"><label>Email</label><input type="email" id="ce" placeholder="john@example.com"></div>
+          <div class="fg"><label>Phone</label><input type="tel" id="cp" placeholder="+1 (555) 000-0000"></div>
+          <div class="fg"><label>Interested In</label><select id="ci" style="width:100%;background:var(--dark2);border:1px solid var(--border);color:var(--text);padding:.8rem 1rem;font-family:'Barlow',sans-serif;font-size:.9rem;outline:none;"><option value="">Select</option><option>Basic Membership</option><option>Pro Membership</option><option>Elite Membership</option><option>Personal Training</option><option>Free Trial</option><option>Nutrition Coaching</option></select></div>
+          <div class="fg"><label>Message</label><textarea id="cm" rows="3" placeholder="Tell us about your goals..."></textarea></div>
+          <button class="btn-y" style="width:100%;justify-content:center;margin-top:.5rem" onclick="submitForm()">Send Message →</button>
+        </div>
+        <div class="cf-done" id="cfd"><div class="ck">✦</div><h3>MESSAGE RECEIVED</h3><p>We'll be in touch within 2 hours.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="flo">APEX<span>FIT</span></a>
+  <ul class="fl-links">
+    <li><a href="#services">Services</a></li><li><a href="#plans">Plans</a></li>
+    <li><a href="#trainers">Trainers</a></li><li><a href="#bmi">BMI</a></li>
+    <li><a href="#testimonials">Reviews</a></li><li><a href="#contact">Contact</a></li>
+  </ul>
+  <span class="fcr">© 2025 ApexFit</span>
+</footer>
+
+<!-- WHATSAPP -->
+<a href="https://wa.me/12125550000" target="_blank" class="wa"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+<script>
+// Nav
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>60));
+function toggleNav(){document.getElementById('nl').classList.toggle('open');}
+document.querySelectorAll('#nl a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nl').classList.remove('open')));
+
+// Slider
+const slides=document.querySelectorAll('.slide');
+const dots=document.querySelectorAll('.dot');
+const LABELS=['STRENGTH','CARDIO','TRANSFORM'];
+const NUMS=['01 / 03','02 / 03','03 / 03'];
+const COUNTER=['01','02','03'];
+let cur=0,timer,progress=0,interval;
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  dots[cur].classList.remove('active');
+  cur=n;
+  slides[cur].classList.add('active');
+  dots[cur].classList.add('active');
+  document.getElementById('slTitle').textContent=LABELS[cur];
+  document.getElementById('slNum').textContent=NUMS[cur];
+  document.getElementById('counter').innerHTML=`0<span>${COUNTER[cur]}</span>`;
+  progress=0;
+  document.getElementById('progress').style.width='0%';
+}
+
+function next(){goTo((cur+1)%slides.length);}
+
+function startAuto(){
+  clearInterval(interval);
+  interval=setInterval(()=>{
+    progress+=100/(50);// 5 seconds at 100ms ticks
+    document.getElementById('progress').style.width=Math.min(progress,100)+'%';
+    if(progress>=100)next();
+  },100);
+}
+
+goTo(0);startAuto();
+
+// 3D tilt
+document.querySelectorAll('.plan,.tc,.svc').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`perspective(700px) rotateY(${x*8}deg) rotateX(${-y*6}deg) translateY(-4px)`;
+  });
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');obs.unobserve(e.target);}}),{threshold:.1});
+document.querySelectorAll('.r').forEach(el=>obs.observe(el));
+
+// BMI
+function calcBMI(){
+  const h=parseFloat(document.getElementById('bH').value);
+  const w=parseFloat(document.getElementById('bW').value);
+  if(!h||!w||h<100||w<30){alert('Enter valid height and weight.');return;}
+  const bmi=+(w/((h/100)**2)).toFixed(1);
+  let cat,col,msg;
+  if(bmi<18.5){cat='UNDERWEIGHT';col='#4facfe';msg='Our strength coaches will help you build healthy mass through structured training and calorie-dense nutrition.';}
+  else if(bmi<25){cat='NORMAL WEIGHT';col='#52e08a';msg="You're in a healthy range. We'll optimise your performance, build strength, and keep you here long-term.";}
+  else if(bmi<30){cat='OVERWEIGHT';col='#f7c948';msg='A mix of cardio, resistance training, and nutrition adjustments can efficiently bring you back to an optimal range.';}
+  else{cat='OBESE';col='#ef4444';msg='Our specialist trainers design safe, sustainable transformation programs starting from any point.';}
+  document.getElementById('bv').textContent=bmi;
+  document.getElementById('bc').textContent=cat;
+  document.getElementById('bc').style.color=col;
+  document.getElementById('bm').textContent=msg;
+  document.getElementById('bp').style.left=Math.min(100,Math.max(0,((bmi-15)/26)*100))+'%';
+  document.getElementById('br').classList.add('on');
+}
+['bH','bW'].forEach(id=>document.getElementById(id)?.addEventListener('keydown',e=>e.key==='Enter'&&calcBMI()));
+
+// Contact
+function submitForm(){
+  const n=document.getElementById('cn').value.trim();
+  const e=document.getElementById('ce').value.trim();
+  if(!n||!e){alert('Please enter your name and email.');return;}
+  document.getElementById('cfw').style.display='none';
+  const d=document.getElementById('cfd');d.style.display='block';d.style.animation='up .4s forwards';
+}
+</script>
+</body>
+</html>
